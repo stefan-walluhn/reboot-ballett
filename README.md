@@ -2,37 +2,29 @@
 
 ## Begriffe
 
-Node
-: VMs oder Hardware-Server, welche ggf. neugestartet werden müssen.
-
-Reboot-Group
-: Nodes in einer Reboot-Group dürfen unter keinen Umständen parallel neugestartet werden.
-
-Prerequirement
-: Eine Vorraussetzung, die Erfüllt sein muss, um einen Neustart durchzuführen.
-: Es gibt globale Prerequirements, die für die komplette Infrastruktur gelten und
-: lokale Prerequiremets, die für einen bestimmten Node gelten.
-
-API/Reboot-Server
-: Zentrale Web-API, die mit externen Systemen interagiert (Monitoring,
-: Loadbalancer, ...) und globale Prerequirements prüft oder den Reboot des
-Nodes in der Infrastruktur vorbereitet.
-
-Monitoring
-: Ein zentrales Monitoring, um den Zustand der Infrastruktur oder einzelner
-: (verteilter) Systeme durch den Reboot-Server abzufragen.
-
-Loadbalancer
-: Ein Loadbalancer, desser Backends durch den Reboot-Server abgefragt und
-: heruntergefahren werden können.
+- **Node**: VMs oder Hardware-Server, welche ggf. neugestartet werden müssen.
+- **Reboot-Group**: Nodes in einer Reboot-Group dürfen unter keinen Umständen
+  parallel neugestartet werden.
+- **Prerequirement**: Eine Vorraussetzung, die Erfüllt sein muss, um einen
+  Neustart durchzuführen. Es gibt globale Prerequirements, die für die
+  komplette Infrastruktur gelten und lokale Prerequiremets, die für einen
+  bestimmten Node gelten.
+- **API/Reboot-Server**: Zentrale Web-API, die mit externen Systemen
+  interagiert (Monitoring, Loadbalancer, ...) und globale Prerequirements prüft
+  oder den Reboot des Nodes in der Infrastruktur vorbereitet.
+- **Monitoring**: Ein zentrales Monitoring, um den Zustand der Infrastruktur
+  oder einzelner (verteilter) Systeme durch den Reboot-Server abzufragen.
+- **Loadbalancer**: Ein Loadbalancer, desser Backends durch den Reboot-Server
+  abgefragt und vom Loadbalancer abgemeldet werden können.
 
 ## Konzept
 
 Auf den Nodes wird (durch einen Cron-Job oder einen Systemd-Timer) regelmäßig
 ein Script gestartet, um auf einen notwendigen Reboot zu prüfen. Um die Prüfung
-durchzuführen, werden nacheinander verschiedene Prerequirements geprüft.
-Sobald ein Prerequirement NICHT erfüllt ist, wird kein Reboot durchgeführt.
-Sind alle Prerequirements erfüllt, wird sofort ein Reboot durchgeführt.
+durchzuführen, werden nacheinander verschiedene Prerequirements geprüft. Sobald
+ein Prerequirement NICHT erfüllt ist, wird kein Reboot durchgeführt und die
+weitere Prüfung abgebrochen. Sind alle Prerequirements erfüllt, wird sofort ein
+Reboot durchgeführt.
 
 Das Script wird alles 15 Minuten ausgefürt. Die aufrufenden Systeme (Cron-Job
 oder Systemd-Timer) nutzen ein Spreading im selben Zeitfenster, um Reboots
@@ -105,9 +97,10 @@ abgemeldet.
 
 #### Silencing
 
-Der Node wird im Monitoring gesilenced, um während des Reboots keine Alerts
-auszulösen.
-
+Der Node wird im Monitoring für 30 Minuten gesilenced, um während des Reboots
+keine Alerts auszulösen. Ist der Reboot nach 30 Minuten nicht erfolgreich und
+der Node nicht wieder erreichbar, kann das Monitoring nach Ablauf des
+Silencings einen Alarm auslösen.
 
 #### Weitere Prerequirements
 
