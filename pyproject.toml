@@ -1,0 +1,28 @@
+[project]
+name = "reboot-ballett"
+version = "0.1.0"
+description = "Coordinated reboots of multiple nodes"
+readme = "README.md"
+authors = [
+    { name = "Stefan Walluhn", email = "stefan@walluhn.de" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "click>=8.5.1",
+    "fastapi[standard]>=0.165.0",
+    "pottery>=3.0.1",
+]
+
+[project.scripts]
+reboot-client = "reboot_ballett.client.cli:client"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.fastapi]
+entrypoint = "reboot_ballett.server.api:app"
+
+[tool.uv]
+python-downloads = "never"
+python-preference = "system"
